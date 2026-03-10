@@ -1,0 +1,20 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor configs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build artifacts & old copies
+ext/
+ext 2/
+extension/
+extension 2/
+ext_orig.zip
+extension.zip
+
+# Node (just in case)
+node_modules/

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Resume Preview</title>
+<style>
+/* ── Reset ───────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── Toolbar (screen only) ───────────────── */
+#tb{
+  position:fixed;top:0;left:0;right:0;height:50px;
+  background:#0a0c10;border-bottom:1px solid #1e2436;
+  display:flex;align-items:center;gap:8px;padding:0 16px;
+  z-index:9999;font-family:'Segoe UI',system-ui,sans-serif;
+  box-shadow:0 2px 24px rgba(0,0,0,.6);
+}
+.tb-logo{font-size:11.5px;font-weight:800;color:#94a3b8;letter-spacing:.2px;margin-right:2px}
+.tb-logo em{color:#38bdf8;font-style:normal}
+.tb-sep{width:1px;height:24px;background:#1e2436}
+.tb-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border:none;border-radius:6px;
+  font-family:inherit;font-size:11px;font-weight:700;
+  cursor:pointer;white-space:nowrap;letter-spacing:.3px;
+  transition:filter .12s,transform .08s;
+}
+.tb-btn:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.tb-btn:active{transform:translateY(0);filter:brightness(.92)}
+#btn-dl{background:linear-gradient(135deg,#6d28d9 0%,#2563eb 100%);color:#fff;box-shadow:0 2px 14px rgba(99,102,241,.4)}
+#btn-print{background:#151a27;color:#94a3b8;border:1px solid #252e45}
+.tb-hint{margin-left:auto;font-size:10px;color:#334155;font-family:monospace}
+
+/* ── Page scaffold ───────────────────────── */
+body{background:#1a1d27;font-family:'Segoe UI',Arial,sans-serif}
+#wrap{padding:62px 0 50px;display:flex;flex-direction:column;align-items:center;gap:0}
+
+/* ── A4 page container ───────────────────── */
+.page{
+  width:210mm;
+  min-height:auto;
+  background:#fff;
+  box-shadow:0 6px 40px rgba(0,0,0,.5);
+  color:#0f172a;
+  font-size:8.3pt;
+  line-height:1.45;
+  margin-bottom:12px;
+  overflow:hidden;
+  position:relative;
+}
+.page-inner{
+  padding:0;
+}
+
+/* ── Header ──────────────────────────────── */
+.resume-header{
+  padding:20px 22px 14px;
+  border-bottom:2.5px solid #1e3a5f;
+}
+#rname{
+  font-size:21pt;font-weight:900;
+  letter-spacing:.5px;text-transform:uppercase;
+  color:#0f172a;line-height:1.05;
+}
+#rjobtitle{
+  font-size:10pt;font-weight:700;
+  color:#2563eb;margin-top:3px;letter-spacing:.2px;
+}
+#rcontact{
+  display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:9px;
+}
+.ci{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:7.3pt;color:#334155;
+}
+.ci svg{flex-shrink:0;color:#2563eb}
+
+/* ── Two-column body ─────────────────────── */
+.resume-body{
+  display:grid;
+  grid-template-columns:62% 38%;
+}
+.col-left{padding:14px 12px 14px 22px;border-right:1px solid #e2e8f0}
+.col-right{padding:14px 22px 14px 12px;background:#f8fafc}
+.full-width-overflow{padding:4px 22px 14px}
+
+/* ── Sections ────────────────────────────── */
+.sec{margin-bottom:14px;break-inside:avoid}
+.sec-ttl{
+  font-size:9pt;font-weight:900;text-transform:uppercase;
+  letter-spacing:1.2px;color:#1e3a5f;
+  border-bottom:1.5px solid #2563eb;
+  padding-bottom:2px;margin-bottom:9px;
+}
+
+/* ── Entry blocks ────────────────────────── */
+.entry{margin-bottom:10px;break-inside:avoid}
+.erow{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px}
+.etitle{font-size:8.8pt;font-weight:800;color:#0f172a}
+.ecomp{font-size:7.8pt;font-weight:700;color:#2563eb;margin:1px 0 2px}
+.efield{font-size:7.8pt;color:#334155;margin:1px 0}
+.emeta{
+  font-size:6.9pt;color:#64748b;
+  display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;
+}
+.emeta svg{color:#94a3b8;flex-shrink:0}
+.obj-txt{font-size:7.8pt;color:#334155;line-height:1.55}
+
+ul{padding-left:13px;margin-top:3px}
+li{margin-bottom:2px;font-size:7.6pt;color:#334155;line-height:1.48}
+
+.sk-list{padding-left:0;list-style:none}
+.sk-list li{
+  padding:2px 0 2px 7px;
+  border-left:2px solid #bfdbfe;
+  margin-bottom:3px;
+  font-size:7.3pt;color:#334155;
+}
+
+/* ── Page break visual indicator (screen) ── */
+.page-gap{
+  height:12px;
+  background:transparent;
+}
+
+/* ── Measurement container (hidden) ──────── */
+#measure{
+  position:absolute;
+  left:-9999px;top:0;
+  width:210mm;
+  visibility:hidden;
+}
+
+/* ── Print ───────────────────────────────── */
+@page{size:A4;margin:0}
+@media print{
+  #tb{display:none!important}
+  #measure{display:none!important}
+  #print-flow{display:none!important}
+  body{background:#fff!important;margin:0!important;padding:0!important}
+  /* Use the screen page slices directly for print */
+  #wrap{padding:0!important;display:block!important}
+  .page{
+    width:210mm!important;
+    box-shadow:none!important;
+    margin:0!important;
+    page-break-after:always;
+    overflow:hidden!important;
+  }
+  .page:last-child{page-break-after:auto}
+  .page-gap{display:none!important}
+  .col-right{background:#f8fafc!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+  *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<div id="tb">
+  <div class="tb-logo">Beam<em>Jobs</em><span style="color:#64748b">Downloader</span></div>
+  <div class="tb-sep"></div>
+  <button id="btn-dl" class="tb-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download PDF
+  </button>
+  <button id="btn-print" class="tb-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Print
+  </button>
+  <span class="tb-hint">Download PDF → set destination to "Save as PDF"</span>
+</div>
+
+<div id="wrap"></div>
+<div id="measure"></div>
+
+<script src="preview.js"></script>
+</body>
+</html>
